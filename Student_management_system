@@ -1,0 +1,183 @@
+import json
+class Student:
+    def __init__(self,reg,roll,name,age,grade,parent,contact,address):
+        self.reg=reg
+        self.roll=roll
+        self.name=name
+        self.age=age
+        self.grade=grade
+        self.parent=parent
+        self.contact=contact
+        self.address= address
+
+    def show_all_info(self):
+        print(f"Reg No: {self.reg}")
+        print(f"Roll No: {self.roll}")
+        print(f"Name: {self.name}")
+        print(f"Age: {self.age}")
+        print(f"Grade: {self.grade}")
+        print(f"Parent: {self.parent}")
+        print(f"Contact: {self.contact}")
+        print(f"Address: {self.address}")
+
+    def to_dict(self):
+        return{
+             "reg": self.reg,
+            "roll": self.roll,
+            "name": self.name,
+            "age": self.age,
+            "grade": self.grade,
+            "parent": self.parent,
+            "contact": self.contact,
+            "address": self.address
+        }
+
+    @staticmethod
+    def from_dict(d):
+        return Student(d["reg"],d["roll"],d["name"],d["age"],d["grade"],d["parent"],d["contact"],d["address"])
+    
+students=[]
+
+def load_data():
+    try:
+        students.clear()
+        
+        with open("students.json","r",encoding="utf-8")as f:
+            data=json.load(f)
+            for d in data:
+                students.append(Student.from_dict(d))
+            print("Loaded", len(students), "students.")
+    except FileNotFoundError:
+                print("No data file found, starting fresh.")
+    except json.JSONDecodeError:
+         print("Data file is corrupted or not valid JSON. Starting with empty list.")
+
+def save_data():
+     data=[s.to_dict() for s in students]
+     with open ("students.json","w", encoding="utf-8")as f:
+          json.dump(data, f,indent=4)
+     print("Saved",len(students),"students.")
+
+def add_student():
+     
+     reg=input("Reg No: ")
+     if any(s.reg == reg for s in students):
+          print("Reg already exists.")
+          return
+
+     roll=input("Roll: ")
+     if any(s.roll == roll for s in students):
+          print("Roll already exists.")
+          return
+     name = input("Name: ")
+
+     while True:
+        age_str = input("Age: ")
+        if age_str.strip()=="":
+             age= None
+             break
+        try:
+             age=int(age_str)
+             break
+        except ValueError:
+             print("Please anter a valide number for age.")
+
+     grade = input("Grade: ")
+     parent = input("Parent: ")
+     contact= input("Contact No: ")
+     address= input("Address: ")
+     students.append(Student(reg,roll, name, age, grade, parent,contact,address))
+     print("Student added.")
+
+def search_student():
+     reg= input("Enter Reg No to search: ")
+
+     for s in students:
+          if s.reg == reg:
+               print("\nStudent Found: ")
+               s.show_all_info()
+               return
+    
+     print("No student found")
+
+
+def update_student():
+     reg= input("Enter student ID to Update: ")
+
+     for s in students:
+          if s.reg == reg:
+            print(f"Current details: ")
+            s.show_all_info()
+
+            print("\nEnter New values (Leave blank for no change): ")
+
+            new_name=input("New Name: ")
+            if new_name.strip():
+                 s.name=new_name
+
+            new_age=input("New Age: ")
+            if new_age.strip():
+                 try:
+                    s.age=int(new_age)
+                 except ValueError:
+                      print("Invalid Age: ")
+
+            new_grade=input("New Grade: ")
+            if new_grade.strip():
+                 s.grade=new_grade
+
+            new_parent=input("Parent name: ")
+            if new_parent.strip():
+                 s.parent=new_parent
+
+            new_contact=input("New contact: ")
+            if new_contact.strip():
+                 s.contact=new_contact
+
+            new_address=input("New Address: ")
+            if new_address.strip():
+                 s.address=new_address
+
+            save_data()
+            print("Student updated successfully!")
+            return
+          
+     print("No student found")
+
+
+            
+     
+
+
+if __name__=="__main__":
+     load_data()
+
+     while True:
+          print("\n---Student Management ---")
+          print("1. Add Student")
+          print("2. Show Student")
+          print("3. Search Student")
+          print("4. Update Student")
+          print("5. Exit ")
+
+          choice = input("Enter Choice: ")
+          if choice == "1":
+               add_student()
+            
+          elif choice == "2":
+               for s in students:
+                    s.show_all_info()
+
+          elif choice == "3":
+               search_student()
+
+          elif choice == "4":
+               update_student()
+
+          elif choice == "5":
+               save_data()
+               print("Goodbye.")
+               break
+          
+          else:
+               print("Invalid choice> Try again.")
